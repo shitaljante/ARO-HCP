@@ -410,12 +410,8 @@ func validateNodePoolAutoScaling(ctx context.Context, op operation.Operation, fl
 	errs := field.ErrorList{}
 
 	// Min int32 `json:"min,omitempty"`
-	// A node pool cannot scale its replicas to zero: the PodDisruptionBudgets
-	// HyperShift/OCP set on core workloads block draining the last nodes. Cluster
-	// Service rejects min_replica < 1 for that reason; reject it here too so such
-	// values are never dispatched and the node pool does not stay Updating.
-	// TODO(OCPBUGS-85364): drop the floor to 0 once that is resolved.
-	errs = append(errs, validate.Minimum(ctx, op, fldPath.Child("min"), &newObj.Min, safe.Field(oldObj, toNodePoolAutoScalingMin), 1)...)
+	// A minimum of zero allows the autoscaler to scale a pool to zero.
+	errs = append(errs, validate.Minimum(ctx, op, fldPath.Child("min"), &newObj.Min, safe.Field(oldObj, toNodePoolAutoScalingMin), 0)...)
 	errs = append(errs, MaximumIfNoAZ(ctx, op, fldPath.Child("min"), &newObj.Min, safe.Field(oldObj, toNodePoolAutoScalingMin), MaxNodePoolNodes, availabilityZone)...)
 
 	//Max int32 `json:"max,omitempty"`

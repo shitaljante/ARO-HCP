@@ -79,9 +79,7 @@ func TestValidateNodePoolCreate(t *testing.T) {
 				np.Properties.Replicas = 0
 				return np
 			}(),
-			expectErrors: []utils.ExpectedError{
-				{Message: "must be greater than or equal to 1", FieldPath: "properties.autoScaling.min"},
-			},
+			expectErrors: []utils.ExpectedError{},
 		},
 		{
 			name: "valid nodepool with labels - create",
@@ -585,7 +583,7 @@ func TestValidateNodePoolCreate(t *testing.T) {
 				return np
 			}(),
 			expectErrors: []utils.ExpectedError{
-				{Message: "must be greater than or equal to 1", FieldPath: "properties.autoScaling.min"},
+				{Message: "must be greater than or equal to 0", FieldPath: "properties.autoScaling.min"},
 			},
 		},
 		{
@@ -617,7 +615,7 @@ func TestValidateNodePoolCreate(t *testing.T) {
 				return np
 			}(),
 			expectErrors: []utils.ExpectedError{
-				{Message: "must be greater than or equal to 1", FieldPath: "properties.autoScaling.min"},
+				{Message: "must be greater than or equal to 0", FieldPath: "properties.autoScaling.min"},
 			},
 		},
 		{
@@ -1448,13 +1446,11 @@ func TestValidateNodePoolUpdate(t *testing.T) {
 				}
 				return np
 			}(),
-			oldNodePool: createValidNodePool(),
-			expectErrors: []utils.ExpectedError{
-				{Message: "must be greater than or equal to 1", FieldPath: "properties.autoScaling.min"},
-			},
+			oldNodePool:  createValidNodePool(),
+			expectErrors: []utils.ExpectedError{},
 		},
 		{
-			name: "unchanged autoscaling min zero is rejected - update",
+			name: "unchanged autoscaling min zero is allowed - update",
 			newNodePool: func() *coreapi.NodePool {
 				np := createValidNodePool()
 				np.Properties.Replicas = 0
@@ -1473,9 +1469,7 @@ func TestValidateNodePoolUpdate(t *testing.T) {
 				}
 				return np
 			}(),
-			expectErrors: []utils.ExpectedError{
-				{Message: "must be greater than or equal to 1", FieldPath: "properties.autoScaling.min"},
-			},
+			expectErrors: []utils.ExpectedError{},
 		},
 		{
 			name: "invalid autoscaling on update - update",
